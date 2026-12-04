@@ -2,6 +2,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <cstdint>
 #include <queue>
@@ -44,6 +45,11 @@ class Controller : public Ship::Controller {
      */
     void ReadToPad(void* pad) override;
 
+    // A value (including zero) replaces saved gamepad button mappings for this poll.
+    // Keyboard, mouse, sticks, and gyro keep using their existing mappings.
+    using GamepadButtonOverride = std::optional<CONTROLLERBUTTONS_T> (*)();
+    void SetGamepadButtonOverride(GamepadButtonOverride buttonOverride) { mGamepadButtonOverride = buttonOverride; }
+
   private:
     /**
      * @brief Converts the current Ship input state into one OSContPad entry.
@@ -52,5 +58,6 @@ class Controller : public Ship::Controller {
     void ReadToOSContPad(OSContPad* pad);
 
     std::deque<OSContPad> mPadBuffer; ///< Rolling history of pad states (newest at front).
+    GamepadButtonOverride mGamepadButtonOverride = nullptr;
 };
 } // namespace LUS
